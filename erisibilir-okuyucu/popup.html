@@ -182,74 +182,170 @@
     }
     .theme-btn:hover { background: var(--btn-active); color: var(--text); }
 
+    /* Webkit Scrollbars for premium aesthetic */
+    *::-webkit-scrollbar {
+      width: 4px !important;
+      height: 4px !important;
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent !important;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1) !important;
+      border-radius: 4px !important;
+    }
+    body.light *::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.15) !important;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2) !important;
+    }
+
     @keyframes blink { 0%,100%{opacity:.3} 50%{opacity:1} }
     .dot1 { animation: blink 1.2s .0s infinite; }
     .dot2 { animation: blink 1.2s .3s infinite; }
     .dot3 { animation: blink 1.2s .6s infinite; }
+    ::selection {
+      background: rgba(79, 110, 247, 0.25) !important;
+      color: inherit !important;
+    }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <div class="header-icon">📖</div>
-    <div class="header-text">
-      <h1>Erişilebilir Okuyucu</h1>
-      <p>Ergun Kalbak sesiyle</p>
+  <!-- EKRAN 1: OKUMA VE SES AYARLARI -->
+  <div id="screenOkuma">
+    <div class="header">
+      <div class="header-icon">📖</div>
+      <div class="header-text">
+        <h1>Erişilebilir Okuyucu</h1>
+        <p id="currentVoiceLabel">Ses Yükleniyor...</p>
+      </div>
     </div>
+
+    <button class="btn-main" id="btnReadMode">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM6 20V4h5v7h7v9H6z"/></svg>
+      Okuma Modunu Aç / Kapat
+    </button>
+
+    <div class="section-label">Sesli Okuma</div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="btnGeri">
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        GERİ
+      </button>
+      <button class="ctrl-btn" id="btnOku">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        OKU
+      </button>
+      <button class="ctrl-btn" id="btnDur">
+        <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        DUR
+      </button>
+      <button class="ctrl-btn" id="btnIleri">
+        <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14L11.03 12 8 14.14V9.86zM16 6h2v12h-2z"/></svg>
+        İLERİ
+      </button>
+    </div>
+
+    <div class="status-box" id="statusBox">Hazır</div>
+
+    <div class="section-label">Görünüm ve Ses</div>
+
+    <div class="settings">
+      <div class="slider-row">
+        <span class="slider-icon">Aa</span>
+        <span class="slider-label">Yazı Boyutu</span>
+        <input type="range" id="fontSize" min="14" max="36" value="22"/>
+        <span class="slider-val" id="fontSizeVal">22px</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-icon">☰</span>
+        <span class="slider-label">Satır Aralığı</span>
+        <input type="range" id="lineHeight" min="10" max="25" value="18"/>
+        <span class="slider-val" id="lineHeightVal">1.8</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-icon">⚡</span>
+        <span class="slider-label">Okuma Hızı</span>
+        <input type="range" id="readSpeed" min="5" max="20" value="10"/>
+        <span class="slider-val" id="readSpeedVal">1.0x</span>
+      </div>
+      <div class="slider-row" style="margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px;">
+        <span class="slider-icon">🗣️</span>
+        <span class="slider-label">Ses Seçimi</span>
+        <select id="voiceSelect" style="flex: 1; min-width: 0; background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-family: inherit; font-size: 10px; border-radius: 6px; padding: 4px 6px; outline: none; cursor: pointer; transition: border-color 0.2s;"></select>
+      </div>
+    </div>
+
+    <button class="theme-btn" id="themeToggle" style="margin-bottom: 8px;">🌙 Koyu / Açık Tema</button>
+
+    <details id="settingsPanel" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px;">
+      <summary style="cursor: pointer; font-size: 11px; font-weight: 700; color: var(--text-muted); list-style: none; display: flex; align-items: center; justify-content: space-between;">
+        <span>⚙️ API Ayarları</span>
+        <span style="font-size: 9px; opacity: 0.8;">▾</span>
+      </summary>
+      <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+        <div style="font-size: 9.5px; line-height: 1.5; color: var(--text-muted); background: var(--surface2); border-radius: 6px; padding: 7px 8px;">
+          <b style="color: var(--text);">🔑 1. Gemini API Anahtarı (Ücretsiz — AI'a Sor için)</b><br/>
+          ① <a href="https://aistudio.google.com/apikey" target="_blank" style="color: var(--accent);">aistudio.google.com/apikey</a> adresine Google hesabınla gir<br/>
+          ② <b>"Create API key"</b> butonuna bas<br/>
+          ③ <code>AIza...</code> ile başlayan anahtarı kopyalayıp aşağıya yapıştır
+          <div style="height: 6px;"></div>
+          <b style="color: var(--text);">🎙️ 2. ElevenLabs API Anahtarı (Opsiyonel — doğal ses için)</b><br/>
+          ① <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" style="color: var(--accent);">elevenlabs.io → API Keys</a> sayfasına gir (ücretsiz hesap ayda ~10.000 karakter)<br/>
+          ② <b>"Create API Key"</b> → <code>sk_...</code> anahtarını kopyala<br/>
+          ③ Girmezsen tarayıcının dahili Türkçe sesi kullanılır
+          <div style="height: 6px;"></div>
+          🔒 Anahtarlar yalnızca <b>senin tarayıcında</b> saklanır, hiçbir sunucuya gönderilmez.
+        </div>
+        <input type="password" id="inputGeminiKey" placeholder="Gemini API Anahtarı (AI'a Sor için)" style="width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-family: inherit; font-size: 10px; border-radius: 6px; padding: 6px 8px; outline: none;" />
+        <input type="password" id="inputElevenLabsKey" placeholder="ElevenLabs API Anahtarı (Ses için, opsiyonel)" style="width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-family: inherit; font-size: 10px; border-radius: 6px; padding: 6px 8px; outline: none;" />
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <button id="btnSaveSettings" style="align-self: flex-start; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-family: inherit; font-size: 10px; font-weight: 700; padding: 6px 14px; cursor: pointer;">Kaydet</button>
+          <span id="settingsStatus" style="font-size: 10px; line-height: 1.4; color: var(--green); word-break: break-word;"></span>
+        </div>
+      </div>
+    </details>
   </div>
 
-  <button class="btn-main" id="btnReadMode">
-    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM6 20V4h5v7h7v9H6z"/></svg>
-    Okuma Modunu Aç / Kapat
-  </button>
-
-  <div class="section-label">Sesli Okuma</div>
-
-  <div class="controls">
-    <button class="ctrl-btn" id="btnGeri">
-      <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-      GERİ
-    </button>
-    <button class="ctrl-btn" id="btnOku">
-      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-      OKU
-    </button>
-    <button class="ctrl-btn" id="btnDur">
-      <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-      DUR
-    </button>
-    <button class="ctrl-btn" id="btnIleri">
-      <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14L11.03 12 8 14.14V9.86zM16 6h2v12h-2z"/></svg>
-      İLERİ
-    </button>
-  </div>
-
-  <div class="status-box" id="statusBox">Hazır</div>
-
-  <div class="section-label">Görünüm</div>
-
-  <div class="settings">
-    <div class="slider-row">
-      <span class="slider-icon">Aa</span>
-      <span class="slider-label">Yazı Boyutu</span>
-      <input type="range" id="fontSize" min="14" max="36" value="22"/>
-      <span class="slider-val" id="fontSizeVal">22px</span>
+  <!-- EKRAN 2: YAPAY ZEKA ASİSTANI -->
+  <div id="screenAI" style="display: none;">
+    <div class="header" style="margin-bottom: 12px; gap: 8px;">
+      <button class="ctrl-btn" id="btnBackOkuma" style="flex: none; padding: 6px 8px; font-size: 10px; min-height: 28px; width: 55px; flex-direction: row; justify-content: center;">
+        ◀ GERİ
+      </button>
+      <div class="header-text">
+        <h1 style="font-size: 12px;">🪄 AI Asistanı</h1>
+        <p style="font-size: 9px;">Seçilen metni analiz et</p>
+      </div>
     </div>
-    <div class="slider-row">
-      <span class="slider-icon">☰</span>
-      <span class="slider-label">Satır Aralığı</span>
-      <input type="range" id="lineHeight" min="10" max="25" value="18"/>
-      <span class="slider-val" id="lineHeightVal">1.8</span>
+
+    <div class="section-label" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+      <span>Seçili Metin</span>
+      <button id="btnCopySelected" style="background: transparent; border: none; color: var(--accent); font-family: inherit; font-size: 9px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; transition: background 0.2s;">📋 Kopyala</button>
     </div>
-    <div class="slider-row">
-      <span class="slider-icon">⚡</span>
-      <span class="slider-label">Okuma Hızı</span>
-      <input type="range" id="readSpeed" min="5" max="20" value="10"/>
-      <span class="slider-val" id="readSpeedVal">1.0x</span>
+    <div id="popupSelectedText" class="status-box" style="font-style: italic; max-height: 70px; overflow-y: auto; display: block; font-size: 10px; margin-bottom: 10px; line-height: 1.4; word-break: break-word; user-select: text !important; -webkit-user-select: text !important;">
+      Sayfadan bir metin seçip buraya sorabilirsiniz.
+    </div>
+
+    <div class="section-label">Soru Sor</div>
+    <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;">
+      <textarea id="popupAiPrompt" class="status-box" style="width: 100%; height: 50px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-family: inherit; font-size: 11px; padding: 8px; outline: none; resize: none; margin-bottom: 0; line-height: 1.4;" placeholder="Metinle ilgili sorunuz..."></textarea>
+      <button class="btn-main" id="btnPopupAiSend" style="margin-bottom: 0; padding: 8px; font-size: 11px; height: 32px; background: linear-gradient(135deg, #4f6ef7, #a855f7);">
+        Yapay Zekaya Sor
+      </button>
+    </div>
+
+    <div class="section-label" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+      <span>Yanıt</span>
+      <button id="btnCopyResponse" style="background: transparent; border: none; color: var(--accent); font-family: inherit; font-size: 9px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; transition: background 0.2s;">📋 Kopyala</button>
+    </div>
+    <div id="popupAiResponse" class="status-box" style="min-height: 100px; max-height: 130px; overflow-y: auto; display: block; font-size: 10.5px; white-space: pre-wrap; line-height: 1.5; color: var(--text); word-break: break-word; padding: 8px 10px; user-select: text !important; -webkit-user-select: text !important;">
+      Sorunuzun cevabı burada görünecektir.
     </div>
   </div>
-
-  <button class="theme-btn" id="themeToggle">🌙 Koyu / Açık Tema</button>
 
   <script src="popup.js"></script>
 </body>

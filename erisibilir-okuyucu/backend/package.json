@@ -1,0 +1,20 @@
+{
+  "name": "erisilebilir-okuyucu-backend",
+  "version": "1.0.0",
+  "description": "Erişilebilir Okuyucu için Güvenli Gemini API Vekil Sunucusu",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "msedge-tts": "^2.1.1",
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

@@ -1,0 +1,15 @@
+# Dependencies & environment secrets
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Deployment & Chrome extension build artifacts
+.vercel/
+_metadata/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

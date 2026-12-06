@@ -1,116 +1,63 @@
-# 📖 Erişilebilir Okuyucu – Chrome Eklentisi
+# 📖 Erişilebilir Okuyucu — Yapay Zekâ Destekli Chrome Eklentisi (Manifest V3)
 
-Web sayfalarını Ergun Kalbak sesiyle (ElevenLabs API) sesli okuyan bir Chrome eklentisi.
+Görme engelli, az gören veya okuma güçlüğü (disleksi vb.) yaşayan kişilerin web içeriklerine kolayca erişebilmesi için geliştirilmiş, **sosyal sorumluluk ve dijital erişilebilirlik odaklı** bir Chrome eklentisi.
+
+**Sunucu gerekmez:** Eklenti tamamen tarayıcıda çalışır. Kullanıcı kendi ücretsiz API anahtarını bir kez girer, hepsi bu.
 
 ---
 
-## 📁 Klasör Yapısı
+## ✨ Özellikler
 
+- **Odak ve Okuma Modu:** Reklamları, çerez pencerelerini ve dikkat dağıtan öğeleri temizleyip sade, yüksek kontrastlı bir okuma ekranı açar.
+- **Sesli Okuma (TTS):**
+  - **ElevenLabs (opsiyonel):** Doğal, insan sesine yakın Türkçe seslendirme. Bir sonraki paragraf arka planda önceden yüklenir (*pre-fetch*), böylece paragraflar arasında bekleme olmaz.
+  - **Tarayıcının dahili sesi (Web Speech API):** ElevenLabs anahtarı girilmezse veya kota biterse otomatik olarak devreye girer.
+- **Yapay Zekâ Asistanı (Google Gemini):** Sayfada seçilen metni özetler, sadeleştirir ve sorulan soruları Türkçe yanıtlar.
+- **Kişiselleştirme:** Yazı boyutu, satır aralığı, okuma hızı ve açık/koyu tema ayarları kalıcı olarak saklanır.
+- **Paragrafa tıkla, oradan oku:** Sayfadaki herhangi bir paragrafa tıklayınca okuma oradan devam eder.
+
+---
+
+## 🚀 Kurulum (2 dakika)
+
+### 1. Eklentiyi Chrome'a yükleyin
+1. Bu repoyu indirin (**Code → Download ZIP**) ve klasöre çıkarın.
+2. Chrome'da `chrome://extensions/` adresine gidin.
+3. Sağ üstten **Geliştirici modu**nu açın.
+4. **Paketlenmemiş öğe yükle** butonuna basıp bu klasörü seçin.
+
+### 2. API anahtarlarınızı girin
+Eklenti simgesine tıklayın → en alttaki **⚙️ API Ayarları** paneli (ilk açılışta otomatik açılır).
+
+| Anahtar | Ne için? | Nereden alınır? | Ücret |
+| :--- | :--- | :--- | :--- |
+| **Gemini API Key** (`AIza...`) | AI'a Sor / özetleme | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → **Create API key** | Ücretsiz katman |
+| **ElevenLabs API Key** (`sk_...`) | Doğal ses (opsiyonel) | [elevenlabs.io → API Keys](https://elevenlabs.io/app/settings/api-keys) → **Create API Key** | Ücretsiz plan (~10.000 karakter/ay) |
+
+**Kaydet**'e basın. Artık hazırsınız.
+
+---
+
+## 🔒 Güvenlik
+
+- Kaynak kodda **hiçbir API anahtarı yoktur**.
+- Kullanıcının girdiği anahtarlar yalnızca kendi tarayıcısında, `chrome.storage.local` içinde saklanır.
+- İstekler doğrudan resmi API'lere (`generativelanguage.googleapis.com`, `api.elevenlabs.io`) gider; arada aracı sunucu yoktur.
+- `host_permissions` yalnızca bu iki alan adıyla sınırlıdır.
+
+```text
+[Chrome Eklentisi] ──(kullanıcının Gemini anahtarı)──────> Google Gemini API
+        │
+        ├──(kullanıcının ElevenLabs anahtarı)───────────> ElevenLabs TTS API
+        │
+        └──(anahtar yoksa)──> Tarayıcının dahili Web Speech API sesi
 ```
-erisibilir-okuyucu/
-├── manifest.json       ← Eklentinin kimlik kartı, izinler burada tanımlanır
-├── popup.html          ← Eklenti ikonuna tıklayınca açılan arayüz
-├── popup.js            ← Arayüzün mantığı (okuma, durdurma, gezinme vb.)
-├── content.js          ← Sayfayla doğrudan iletişim kuran script
-├── README.md           ← Bu dosya
-└── icons/
-    ├── icon16.png      ← Tarayıcı sekmesi için küçük ikon
-    ├── icon48.png      ← Eklentiler listesi için orta boy ikon
-    └── icon128.png     ← Chrome Web Store için büyük ikon
-```
 
 ---
 
-## 🎤 Ergun Kalbak Sesini Nasıl Ayarlarsın?
+## 🛠️ Kullanılan Teknolojiler
 
-### Seçenek 1 – Kendi Klonladığın Ses (Önerilen)
+- **Eklenti:** JavaScript (ES6+), HTML5, CSS3, Chrome Extension API (Manifest V3), `chrome.storage`, `declarativeNetRequest`, Web Speech API
+- **Harici API'ler:** Google Gemini API (`gemini-2.5-flash`), ElevenLabs Text-to-Speech API (`eleven_multilingual_v2`)
 
-ElevenLabs'ta Ergun Kalbak sesini zaten klonladıysan şu adımları izle:
-
-1. [elevenlabs.io](https://elevenlabs.io) adresine gir
-2. Sol menüden **"Voices"** → kendi oluşturduğun sese tıkla
-3. Tarayıcı adres çubuğundaki URL'ye bak — sonundaki uzun karakter dizisi senin ses ID'ndir
-   - Örnek URL: `https://elevenlabs.io/app/voice-lab/abc123xyz`
-   - Ses ID: `abc123xyz`
-4. `popup.js` dosyasını aç ve şu satırı güncelle:
-   ```js
-   const ERGUN_VOICE_ID = "abc123xyz"; 
-   ```
-
-### Seçenek 2 – Hazır Türkçe Ses (Yedek)
-
-Klonlanmış sesin yoksa eklenti otomatik olarak **Adam** adlı sese geçer.
-Daha iyi Türkçe ses istiyorsan ElevenLabs Voice Library'den şunlara bakabilirsin:
-
-- **Serdar** – doğal Türkçe erkek sesi
-- **Mehmet** – profesyonel Türkçe ses
-
-Ses ID bulmak için:
-1. [elevenlabs.io/voice-library](https://elevenlabs.io/voice-library) sayfasını aç
-2. Dil filtresi olarak **Turkish** seç
-3. Beğendiğin sesin üstüne tıkla → adres çubuğundan ID'yi kopyala
-4. `popup.js` içindeki `FALLBACK_VOICE_ID` değişkenini güncelle
-
----
-
-## 🚀 Eklentiyi Chrome'a Yükleme
-
-### Adım 1 – Dosyaları Hazırla
-
-İndirdiğin zip'i bir klasöre çıkar. Klasör yapısı yukarıdaki gibi olmalı.
-`icons/` klasöründe 3 boyutta PNG ikonun olduğundan emin ol.
-
-### Adım 2 – Chrome'a Yükle
-
-1. Chrome'u aç
-2. Adres çubuğuna `chrome://extensions/` yaz ve Enter'a bas
-3. Sağ üst köşedeki **"Geliştirici modu"** anahtarını aç (toggle)
-4. Sol üstte beliren **"Paketlenmemiş öğe yükle"** butonuna tıkla
-5. Az önce çıkardığın `erisibilir-okuyucu/` klasörünü seç
-6. Eklenti listeye eklendi ✅
-
-### Adım 3 – Kullan
-
-1. Herhangi bir haber veya blog sayfasına git
-2. Sağ üstteki eklenti ikonuna tıkla
-3. **"Oku"** butonuna bas — sayfa paragraf paragraf okunmaya başlar
-4. **"Geri"** ve **"İleri"** ile paragraflar arasında gezinebilirsin
-5. **"Dur"** ile istediğin an durdurabilirsin; tekrar "Oku"ya basınca kaldığı yerden devam eder
-
----
-
-## ⚙️ Özellikler
-
-| Özellik | Açıklama |
-|---|---|
-| 🎤 Sesli okuma | ElevenLabs ile gerçekçi Türkçe ses |
-| ⏮ Geri / İleri | Paragraf paragraf ileri-geri geç; yüklenirken çift tıklamaya karşı koruma var |
-| ⏸ Durdur | Okumayı durdurur, paragraf konumunu korur |
-| ▶ Devam | "Oku"ya tekrar basınca kaldığı yerden devam eder |
-| ⚡ Ön yükleme | Bir sonraki paragraf arka planda sessizce indirilir; "İleri" tuşuna basınca bekleme süresi neredeyse sıfır |
-| 📖 Okuma Modu | Temiz, dikkat dağıtmayan okuma ekranı |
-| 🔤 Yazı boyutu | 14px–36px arasında ayarlanabilir |
-| ↕ Satır aralığı | 1.0–2.5 arasında ayarlanabilir |
-| 🌙 Tema | Koyu / Açık tema |
-| 💾 Ayar Kaydı | Yazı boyutu, satır aralığı, hız ayarları bir sonraki açılışta da korunur |
-
----
-
-## 🔧 Sık Karşılaşılan Sorunlar
-
-**"API'ye ulaşılamadı" hatası alıyorum:**
-- `popup.js` içindeki `ELEVENLABS_API_KEY` değerinin doğru olduğunu kontrol et
-- ElevenLabs hesabında yeterli kredi kaldığını kontrol et (ücretsiz planda aylık ~10.000 karakter)
-- Voice ID'nin gerçekten var olduğunu ElevenLabs panelinden doğrula
-
-**Eklenti sayfada hiçbir şey yapmıyor:**
-- `chrome://extensions/` sayfasından eklentiyi kaldır ve tekrar yükle
-- Sayfayı F5 ile yenile, sonra eklentiyi tekrar kullan
-- Bazı sayfalar (chrome:// adresleri gibi) güvenlik nedeniyle eklentilere izin vermez
-
----
-## 💡 Kullanım İpuçları
-
-- Uzun makaleleri okurken **Okuma Modunu** açmak daha konforlu bir deneyim sağlar
-- Hızı **1.2x–1.5x** arasına almak hem anlaşılır hem de daha hızlı okuma sağlar
-- "Dur" butonu paragraf pozisyonunu unutmaz; daha sonra kaldığın yerden devam edebilirsin
+> `backend/` klasörü, anahtarı sunucuda tutmak isteyenler için opsiyonel bir Express.js vekil sunucusu örneğidir. Eklentinin çalışması için **gerekli değildir**.
